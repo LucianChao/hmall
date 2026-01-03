@@ -3,4 +3,4 @@ hm:
 #    host: mysql
     host: 127.0.0.1
 #    pw: 123
-    pw: 20030420
+    pw: root

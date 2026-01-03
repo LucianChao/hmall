@@ -1,26 +1,21 @@
 package com.hmall.cart.service.impl;
 
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.hmall.api.client.ItemClient;
 import com.hmall.common.exception.BizIllegalException;
 import com.hmall.common.utils.BeanUtils;
 import com.hmall.common.utils.CollUtils;
 import com.hmall.common.utils.UserContext;
 import com.hmall.cart.domain.dto.CartFormDTO;
-import com.hmall.cart.domain.dto.ItemDTO;
+import com.hmall.api.dto.ItemDTO;
 import com.hmall.cart.domain.po.Cart;
-// import com.hmall.cart.domain.po.Item;
 import com.hmall.cart.domain.vo.CartVO;
 import com.hmall.cart.mapper.CartMapper;
 import com.hmall.cart.service.ICartService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -46,8 +41,8 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
 
     // private final IItemService itemService;
     private final RestTemplate restTemplate;
-
     private final DiscoveryClient discoveryClient;
+    private final ItemClient itemClient;
 
     @Override
     public void addItem2Cart(CartFormDTO cartFormDTO) {
@@ -124,26 +119,30 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
         // 发送请求，获取商品信息
         // 2.查询商品
         // List<ItemDTO> items = itemService.queryItemByIds(itemIds);
-        List<ItemDTO> items = null;
+        // List<ItemDTO> items = null;
+        //
+        // // 获取注册中心item-service的服务列表
+        // List<ServiceInstance> instanceList = discoveryClient.getInstances("item-service");
+        // // 从服务列表中随机选择一个服务实例
+        // ServiceInstance serviceInstance = instanceList.get(RandomUtil.randomInt(instanceList.size()));
+        // // 从实例中获取商品微服务的访问地址
+        // // String url = "http://localhost:8081/items?ids={ids}";
+        // String url = serviceInstance.getUri() + "/items?ids={ids}";
+        //
+        // ResponseEntity<List<ItemDTO>> response = restTemplate.exchange(url,  // 请求地址
+        //         HttpMethod.GET, // 请求方式
+        //         null,   // 请求参数实体，因为在路径中携带，所以不需要
+        //         new ParameterizedTypeReference<List<ItemDTO>>() {
+        //         },  // 返回类型
+        //         Map.of("ids", CollUtils.join(itemIds, ","))   // 将集合中的元素转使用逗号分隔
+        // );
+        // if (response.getStatusCode().is2xxSuccessful()) {
+        //     items = response.getBody();
+        // }
 
-        // 获取注册中心item-service的服务列表
-        List<ServiceInstance> instanceList = discoveryClient.getInstances("item-service");
-        // 从服务列表中随机选择一个服务实例
-        ServiceInstance serviceInstance = instanceList.get(RandomUtil.randomInt(instanceList.size()));
-        // 从实例中获取商品微服务的访问地址
-        // String url = "http://localhost:8081/items?ids={ids}";
-        String url = serviceInstance.getUri() + "/items?ids={ids}";
 
-        ResponseEntity<List<ItemDTO>> response = restTemplate.exchange(url,  // 请求地址
-                HttpMethod.GET, // 请求方式
-                null,   // 请求参数实体，因为在路径中携带，所以不需要
-                new ParameterizedTypeReference<List<ItemDTO>>() {
-                },  // 返回类型
-                Map.of("ids", CollUtils.join(itemIds, ","))   // 将集合中的元素转使用逗号分隔
-        );
-        if (response.getStatusCode().is2xxSuccessful()) {
-            items = response.getBody();
-        }
+        List<ItemDTO> items = itemClient.queryItemByIds(itemIds);
+
         if (CollUtils.isEmpty(items)) {
             return;
         }

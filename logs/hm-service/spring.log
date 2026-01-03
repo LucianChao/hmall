@@ -1,2 +1,5 @@
 00:47:08:638  INFO 43644 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
 00:47:08:651  INFO 43644 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+13:02:34:582  INFO 5340 --- [main] com.hmall.HMallApplication               : Starting HMallApplication using Java 11.0.29 on qiao with PID 5340 (E:\Code\java\microservice\hmall\hm-service\target\classes started by QiaoZ in E:\Code\java\microservice)
+13:02:34:587 DEBUG 5340 --- [main] com.hmall.HMallApplication               : Running with Spring Boot v2.7.12, Spring v5.3.27
+13:02:34:588  INFO 5340 --- [main] com.hmall.HMallApplication               : The following 1 profile is active: "dev"
