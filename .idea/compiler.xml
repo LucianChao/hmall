@@ -15,6 +15,7 @@
         <module name="item-service" />
         <module name="user-service" />
         <module name="hm-service" />
+        <module name="hm-gageway" />
         <module name="hm-api" />
       </profile>
     </annotationProcessing>
@@ -25,6 +26,7 @@
       <module name="cart-service" options="-parameters" />
       <module name="hm-api" options="-parameters" />
       <module name="hm-common" options="-parameters" />
+      <module name="hm-gageway" options="-parameters" />
       <module name="hm-service" options="-parameters" />
       <module name="item-service" options="-parameters" />
       <module name="mp-demo" options="-parameters" />

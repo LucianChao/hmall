@@ -2,7 +2,7 @@ server:
   port: 8085
 spring:
   application:
-    name: cart-service
+    name: pay-service
   profiles:
     active: dev
   datasource:
