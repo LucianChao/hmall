@@ -70,12 +70,12 @@ public class CartServiceImpl extends ServiceImpl<CartMapper, Cart> implements IC
 
     @Override
     public List<CartVO> queryMyCarts() {
-        // List<Cart> cartList = lambdaQuery()
-        //         .eq(Cart::getUserId, UserContext.getUser())
-        //         .list();
         List<Cart> cartList = lambdaQuery()
-                .eq(Cart::getUserId, 1L)
+                .eq(Cart::getUserId, UserContext.getUser())
                 .list();
+        // List<Cart> cartList = lambdaQuery()
+        //         .eq(Cart::getUserId, 1L)
+        //         .list();
         // if (CollUtil.isNotEmpty(cartList)) {
         //
         //     List<CartVO> cartVOList = BeanUtils.copyToList(cartList, CartVO.class);

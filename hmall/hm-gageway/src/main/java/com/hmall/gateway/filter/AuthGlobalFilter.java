@@ -42,6 +42,10 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
             //     将用户信息传递到后端微服务
             System.out.println("userId = " + userId);
+        //     将用户id设置到请求头，改写request对象，设置请求头到后端的微服务
+            exchange.mutate()   // mutate是创建一个可修改的ServerHttpRequest对象
+                    .request(builder -> builder.header("user-info", userId.toString()))
+                    .build();
         } catch (Exception e) {
             ServerHttpResponse response = exchange.getResponse();
             response.setStatusCode(HttpStatus.UNAUTHORIZED);

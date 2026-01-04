@@ -1,6 +1,10 @@
 package com.hmall.api.config;
 
+import cn.hutool.system.UserInfo;
+import com.hmall.common.utils.UserContext;
 import feign.Logger;
+import feign.RequestInterceptor;
+import feign.RequestTemplate;
 import org.springframework.context.annotation.Bean;
 
 public class DefaultFeignConfig {
@@ -8,6 +12,22 @@ public class DefaultFeignConfig {
     @Bean
     public Logger.Level feignLoggerLevel() {
         return Logger.Level.FULL;
+    }
+
+//     feign请求拦截器
+    @Bean
+    public RequestInterceptor feignRequestInterceptor() {
+        return new RequestInterceptor() {
+            @Override
+            public void apply(RequestTemplate requestTemplate) {
+            //     获取线程变量中的用户id
+                Long userId = UserContext.getUser();
+            //     设置到feign请求头
+                if (userId != null) {
+                    requestTemplate.header("user-info", String.valueOf(userId));
+                }
+            }
+        };
     }
 
 }

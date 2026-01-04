@@ -40,6 +40,12 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private final IOrderDetailService detailService;
     private final CartClient cartClient;
 
+    /**
+     * 创建订单
+     *
+     * @param orderFormDTO 订单信息
+     * @return 订单id
+     */
     @Override
     @Transactional
     public Long createOrder(OrderFormDTO orderFormDTO) {
@@ -85,6 +91,12 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         return order.getId();
     }
 
+
+    /**
+     * 订单支付成功
+     *
+     * @param orderId 订单id
+     */
     @Override
     public void markOrderPaySuccess(Long orderId) {
         Order order = new Order();
@@ -94,6 +106,14 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         updateById(order);
     }
 
+    /**
+     * 构建订单详情
+     *
+     * @param orderId 订单id
+     * @param items   商品列表
+     * @param numMap  商品id和数量的Map
+     * @return 订单详情列表
+     */
     private List<OrderDetail> buildDetails(Long orderId, List<ItemDTO> items, Map<Long, Integer> numMap) {
         List<OrderDetail> details = new ArrayList<>(items.size());
         for (ItemDTO item : items) {
