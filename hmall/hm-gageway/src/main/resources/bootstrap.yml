@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: hm-gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config: # 共享配置信息
+        file-extension: yaml  # 配置的拓展名
+        shared-configs:
+          - data-id: shared0log.yaml

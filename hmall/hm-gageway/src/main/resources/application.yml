@@ -1,33 +1,5 @@
 server:
   port: 8080
-spring:
-  application:
-    name: hm-gateway
-  cloud:
-    nacos:
-      server-addr: 127.0.0.1:8848
-    gateway:
-      routes: #路由配置
-        - id: cart  #唯一即可
-          uri: lb://cart-service  #负载均衡调用。cart-service 与 nacos 注册的服务名称一致
-          predicates: #路由规则/断言
-            - Path=/carts/**
-        - id: item
-          uri: lb://item-service
-          predicates:
-            - Path=/items/**,/search/**
-        - id: user
-          uri: lb://user-service
-          predicates:
-            - Path=/users/**
-        - id: trade
-          uri: lb://trade-service
-          predicates:
-            - Path=/orders/**
-        - id: pay
-          uri: lb://pay-service
-          predicates:
-            - Path=/pay-orders/**
 hm:
   jwt:
     location: classpath:hmall.jks
