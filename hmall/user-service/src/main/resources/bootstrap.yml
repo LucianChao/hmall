@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: user-service
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config: # 共享配置信息
+        file-extension: yaml  # 配置的拓展名
+        shared-configs:
+          - data-id: shared-jdbc.yaml
+          - data-id: shared-swagger.yaml
+          - data-id: shared-log.yaml
+          - data-id: shared-seata.yaml
