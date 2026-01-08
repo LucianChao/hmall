@@ -3,24 +3,25 @@ server:
 feign:
   okhttp:
     enabled: true # 开启okhttp-feign底层请求调用为okhttp
+  sentinel:
+    enabled: true
 # keytool -genkeypair -alias hmall -keyalg RSA -keypass hmall123 -keystore hmall.jks -storepass hmall123
-
 hm:
   db:
     database: hm-user
   swagger:
-    title: 交易
+    title: 用户
     package: com.hmall.user.controller
-spring:
-  cloud:
-    sentinel:
-      transport:
-        dashboard: localhost:8090
-      http-method-specify: true # 开启资源方法前缀
-seata:
-  data-source-proxy-mode: AT
   jwt:
     location: classpath:hmall.jks
     alias: hmall
     password: hmall123
     tokenTTL: 30m
+  auth:
+    excludePaths:
+      - /search/**
+      - /users/login
+      - /items/**
+      - /hi
+seata:
+  data-source-proxy-mode: AT
