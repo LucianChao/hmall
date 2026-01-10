@@ -14,10 +14,3 @@ hm:
     package: com.hmall.trade.controller
 seata:
   data-source-proxy-mode: AT
-spring:
-  rabbitmq:
-    host: localhost
-    port: 5672
-    virtual-host: /hmall
-    username: hmall
-    password: 123
