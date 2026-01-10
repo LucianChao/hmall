@@ -84,8 +84,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         // 3.清理购物车商品
         cartClient.deleteCartItemByIds(itemIds);
 
-        int i = 1 / 0;
-
         // 4.扣减库存
         try {
             itemClient.deductStock(detailDTOS);
