@@ -17,6 +17,7 @@ public class PayStatusListener {
 
     // 监听队列中的订单id
     @RabbitListener(bindings = @QueueBinding(
+            // durable = "true"表示持久化 可以让队列中的消息在服务器重启后，消息还在
             value = @Queue(value = "mark.order.pay.queue",durable = "true"),
             exchange = @Exchange(value = "pay.topic",type = ExchangeTypes.TOPIC),
             key = "pay.success"

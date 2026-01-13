@@ -2,6 +2,7 @@ package com.hmall.trade.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmall.api.dto.ItemDTO;
+import com.hmall.common.constant.MqConstant;
 import com.hmall.common.exception.BadRequestException;
 import com.hmall.common.utils.UserContext;
 import com.hmall.api.dto.OrderDetailDTO;
@@ -15,6 +16,10 @@ import com.hmall.trade.service.IOrderDetailService;
 import com.hmall.trade.service.IOrderService;
 import io.seata.spring.annotation.GlobalTransactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessagePostProcessor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +45,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private final ItemClient itemClient;
     private final IOrderDetailService detailService;
     private final CartClient cartClient;
+    private final RabbitTemplate rabbitTemplate;
 
     /**
      * 创建订单
@@ -82,7 +88,20 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         detailService.saveBatch(details);
 
         // 3.清理购物车商品
-        cartClient.deleteCartItemByIds(itemIds);
+        // cartClient.deleteCartItemByIds(itemIds);
+        try {
+            rabbitTemplate.convertAndSend(MqConstant.TRADE_EXCHANGE, MqConstant.ROUTING_KEY_ORDER_CREATE, itemIds, new MessagePostProcessor() {
+                // 在消息发送之前，最后对消息进行处理
+                @Override
+                public Message postProcessMessage(Message message) throws AmqpException {
+                    message.getMessageProperties().setHeader("user-info",UserContext.getUser());
+                    return message;
+                }
+            });
+        } catch (AmqpException e) {
+            log.error("发送订单创建消息失败！订单号为: "+itemIds);
+            e.printStackTrace();
+        }
 
         // 4.扣减库存
         try {
@@ -101,11 +120,24 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
      */
     @Override
     public void markOrderPaySuccess(Long orderId) {
+/*        // 查询订单
+        Order oldOrder = getById(orderId);
+        // 如果订单为不是未支付状态则不更新
+        if (oldOrder == null || oldOrder.getStatus() > 1) {
+            return;
+        }
         Order order = new Order();
         order.setId(orderId);
         order.setStatus(2);
         order.setPayTime(LocalDateTime.now());
-        updateById(order);
+        updateById(order);*/
+
+        // update order set status = 2, pay_time = now() where id = orderId and status = 1
+        lambdaUpdate().set(Order::getStatus, 2)
+                .set(Order::getPayTime, LocalDateTime.now())
+                .eq(Order::getStatus, 1)
+                .eq(Order::getId, orderId)
+                .update();
     }
 
     /**
