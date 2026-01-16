@@ -1,10 +1,6 @@
 package com.hmall.api.config;
 
-import cn.hutool.system.UserInfo;
-import com.hmall.api.fallback.CartClientFallback;
-import com.hmall.api.fallback.ItemClientFallback;
-import com.hmall.api.fallback.TradeClientFallback;
-import com.hmall.api.fallback.UserClientFallback;
+import com.hmall.api.fallback.*;
 import com.hmall.common.utils.UserContext;
 import feign.Logger;
 import feign.RequestInterceptor;
@@ -12,6 +8,10 @@ import feign.RequestTemplate;
 import org.springframework.context.annotation.Bean;
 
 public class DefaultFeignConfig {
+    @Bean
+    public PayClientFallback payClientFallback() {
+        return new PayClientFallback();
+    }
     @Bean
     public CartClientFallback cartClientFallback(){
         return new CartClientFallback();

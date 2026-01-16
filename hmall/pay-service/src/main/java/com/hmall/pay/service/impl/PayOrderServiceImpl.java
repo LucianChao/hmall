@@ -132,6 +132,12 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
         payOrder.setBizUserId(UserContext.getUser());
         return payOrder;
     }
+    /**
+     * 根据业务订单号查询支付单
+     *
+     * @param bizOrderNo 业务订单号
+     * @return 支付单
+     */
     public PayOrder queryByBizOrderNo(Long bizOrderNo) {
         return lambdaQuery()
                 .eq(PayOrder::getBizOrderNo, bizOrderNo)

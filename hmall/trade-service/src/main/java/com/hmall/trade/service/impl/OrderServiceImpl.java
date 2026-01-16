@@ -3,9 +3,12 @@ package com.hmall.trade.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmall.api.dto.ItemDTO;
 import com.hmall.common.constant.MqConstant;
+import com.hmall.common.domain.MultiDelayMessage;
 import com.hmall.common.exception.BadRequestException;
+import com.hmall.common.utils.BeanUtils;
 import com.hmall.common.utils.UserContext;
 import com.hmall.api.dto.OrderDetailDTO;
+import com.hmall.trade.constants.TradeMqConstants;
 import com.hmall.trade.domain.dto.OrderFormDTO;
 import com.hmall.api.po.Order;
 import com.hmall.trade.domain.po.OrderDetail;
@@ -94,12 +97,12 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
                 // 在消息发送之前，最后对消息进行处理
                 @Override
                 public Message postProcessMessage(Message message) throws AmqpException {
-                    message.getMessageProperties().setHeader("user-info",UserContext.getUser());
+                    message.getMessageProperties().setHeader("user-info", UserContext.getUser());
                     return message;
                 }
             });
         } catch (AmqpException e) {
-            log.error("发送订单创建消息失败！订单号为: "+itemIds);
+            log.error("发送订单创建消息失败！订单号为: " + itemIds);
             e.printStackTrace();
         }
 
@@ -109,6 +112,26 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         } catch (Exception e) {
             throw new RuntimeException("库存不足！");
         }
+        // 发送延迟消息
+        MultiDelayMessage<Long> multiDelayMessage = MultiDelayMessage.of(order.getId(), 5*60*1000,5*60*1000,5*60*1000,5*60*1000,5*60*1000,5*60*1000);
+        // MultiDelayMessage<Long> multiDelayMessage = MultiDelayMessage.of(order.getId(), 10*1000,10*1000);
+        Integer delay = multiDelayMessage.removeNextDelay();
+        rabbitTemplate.convertAndSend(TradeMqConstants.DELAY_EXCHANGE, TradeMqConstants.DELAY_ORDER_ROUTING_KEY, multiDelayMessage,
+                message -> {
+                    message.getMessageProperties().setDelay(delay);
+                    return message;
+                });
+        // 发送延迟消息
+        // rabbitTemplate.convertAndSend(TradeMqConstants.DELAY_EXCHANGE, TradeMqConstants.DELAY_ORDER_ROUTING_KEY,
+        //         order.getId(), new MessagePostProcessor() {
+        //             @Override
+        //             public Message postProcessMessage(Message message) throws AmqpException {
+        //                 //     设置延迟时间
+        //                 message.getMessageProperties().setDelay(10000);
+        //                 return message;
+        //             }
+        //         });
+
         return order.getId();
     }
 
@@ -137,6 +160,26 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
                 .set(Order::getPayTime, LocalDateTime.now())
                 .eq(Order::getStatus, 1)
                 .eq(Order::getId, orderId)
+                .update();
+    }
+
+    @Override
+    @GlobalTransactional
+    public void cancelOrder(Long orderId) {
+        // 查询对应的商品列表
+        List<OrderDetail> orderDetailList = detailService.lambdaQuery().eq(OrderDetail::getOrderId, orderId).list();
+        // 修改库存
+        List<OrderDetailDTO> orderDetailDTOList = BeanUtils.copyToList(orderDetailList, OrderDetailDTO.class);
+        // 购买的商品数量变为负值
+        for (OrderDetailDTO orderDetailDTO : orderDetailDTOList) {
+            orderDetailDTO.setNum(-orderDetailDTO.getNum());
+        }
+        itemClient.deductStock(orderDetailDTOList);
+
+        lambdaUpdate().set(Order::getStatus, 5)
+                .set(Order::getCloseTime, LocalDateTime.now())
+                .eq(Order::getId, orderId)
+                .eq(Order::getStatus, 1)
                 .update();
     }
 
