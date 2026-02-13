@@ -5,10 +5,7 @@ import com.hmall.api.dto.ItemDTO;
 import com.hmall.api.dto.OrderDetailDTO;
 import com.hmall.api.fallback.ItemClientFallback;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collection;
 import java.util.List;
@@ -17,9 +14,14 @@ import java.util.List;
 @FeignClient(value = "item-service", fallbackFactory = ItemClientFallback.class, configuration = DefaultFeignConfig.class)
 public interface ItemClient {
     //     在接口内：编写要远程调用的方法，可以参考自 服务提供者对应的接口
+    // 根据商品id集合获取商品dto列表
     @GetMapping("/items")
     public List<ItemDTO> queryItemByIds(@RequestParam("ids") Collection<Long> ids);
 
     @PutMapping("/items/stock/deduct")
     public void deductStock(@RequestBody List<OrderDetailDTO> items);
+
+    //     根据商品id获取商品dto
+    @GetMapping("/items/{id}")
+    public ItemDTO queryItemByid(@PathVariable("id") Long itemId);
 }

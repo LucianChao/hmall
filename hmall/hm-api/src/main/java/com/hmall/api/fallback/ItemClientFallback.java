@@ -29,6 +29,12 @@ public class ItemClientFallback implements FallbackFactory<ItemClient> {
                 log.error("调用扣减库存失败：参数为：{}", items, cause);
                 throw new BizIllegalException("扣减商品库存失败！");
             }
+
+            @Override
+            public ItemDTO queryItemByid(Long itemId) {
+                log.error("调用商品id集合查询商品失败：参数为：{}", itemId, cause);
+                return null;
+            }
         };
     }
 }
