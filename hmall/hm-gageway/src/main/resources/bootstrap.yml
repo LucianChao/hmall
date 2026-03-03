@@ -9,4 +9,5 @@ spring:
       config: # 共享配置信息
         file-extension: yaml  # 配置的拓展名
         shared-configs:
-          - data-id: shared0log.yaml
+          - data-id: shared-log.yaml
+          - data-id: gateway-routes.json

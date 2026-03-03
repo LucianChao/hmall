@@ -1,4 +1,4 @@
-package com.hmall.item.domain.dto;
+package com.hmall.item.domain.po;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -22,9 +22,11 @@ public class ItemDoc {
     @ApiModelProperty("类目名称")
     private String category;
     @ApiModelProperty("品牌名称")
-    private String spec;
+    private String brand;
     @ApiModelProperty("销量")
     private Integer sold;
+    @ApiModelProperty("规格")
+    private String spec;
     @ApiModelProperty("评论数")
     private Integer commentCount;
     @ApiModelProperty("是否是推广广告，true/false")

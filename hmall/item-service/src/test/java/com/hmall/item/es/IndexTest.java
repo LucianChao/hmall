@@ -33,7 +33,9 @@ public class IndexTest {
                     "                \"type\": \"integer\"\n" +
                     "            },\n" +
                     "            \"stock\":{\n" +
- "image\":{\n" +
+                    "                 \"type\": \"integer\"\n" +
+                    "            },\n" +
+                    "            \"image\":{\n" +
                     "                \"type\": \"keyword\",\n" +
                     "                \"index\": false\n" +
                     "            },\n" +

@@ -18,6 +18,7 @@
         <module>trade-service</module>
         <module>pay-service</module>
         <module>hm-gageway</module>
+        <module>search-service</module>
     </modules>
 
     <parent>

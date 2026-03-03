@@ -1,0 +1,10 @@
+server:
+  port: 8086
+feign:
+  okhttp:
+    enabled: true # 开启okhttp-feign底层请求调用为okhttp
+# keytool -genkeypair -alias hmall -keyalg RSA -keypass hmall123 -keystore hmall.jks -storepass hmall123
+hm:
+  swagger:
+    title: 搜索
+    package: com.hmall.search.controller

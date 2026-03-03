@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hmall.common.utils.BeanUtils;
 import com.hmall.common.utils.CollUtils;
-import com.hmall.item.domain.dto.ItemDoc;
+import com.hmall.item.domain.po.ItemDoc;
 import com.hmall.item.domain.po.Item;
 import com.hmall.item.service.IItemService;
 import org.apache.http.HttpHost;
