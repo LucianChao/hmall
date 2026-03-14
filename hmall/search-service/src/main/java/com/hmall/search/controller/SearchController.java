@@ -8,9 +8,10 @@ import com.hmall.search.service.ISearchService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @Api(tags = "搜索相关接口")
 @RestController
@@ -24,6 +25,13 @@ public class SearchController {
     @GetMapping("/list")
     public PageVO<ItemDoc> search(ItemPageQuery query) {
 
-        return PageVO.empty(0L, 0L);
+
+        return searchService.search(query);
+    }
+
+    @ApiOperation("搜索商品分类、品牌")
+    @PostMapping("/filters")
+    public Map<String, List<String>> filters(@RequestBody ItemPageQuery query) {
+        return searchService.filters(query);
     }
 }

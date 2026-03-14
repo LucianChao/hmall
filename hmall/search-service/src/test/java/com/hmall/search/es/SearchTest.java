@@ -12,9 +12,11 @@ import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.SearchHits;
+import org.elasticsearch.search.aggregations.Aggregation;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.Aggregations;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
+import org.elasticsearch.search.aggregations.metrics.Stats;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.fetch.subphase.highlight.HighlightField;
 import org.elasticsearch.search.sort.SortOrder;
@@ -205,6 +207,9 @@ public class SearchTest {
         // 设置品牌的聚合统计
         searchRequest.source().aggregation(
                 AggregationBuilders.terms("brand_agg").field("brand").size(20)
+                        .subAggregation(
+                                AggregationBuilders.stats("stat_metric").field("price")
+                        )
 
         );
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
@@ -217,6 +222,11 @@ public class SearchTest {
             for (Terms.Bucket bucket : buckets) {
                 System.out.println("----------------------------------");
                 System.out.println(bucket.getKeyAsString()+":"+bucket.getDocCount());
+                Aggregations statAgg = bucket.getAggregations();
+                Stats statMetric = statAgg.get("stat_metric");
+                System.out.println("平均价格："+statMetric.getAvg());
+                System.out.println("最大价格："+statMetric.getMax());
+                System.out.println("最小价格："+statMetric.getMin());
             }
         }
     }
